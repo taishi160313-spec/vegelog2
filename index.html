@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ベジログ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --m50:#F3F6EC; --m100:#E2EAD2; --m200:#C9D9AC; --m400:#8FAE5C;
+  --m600:#5C7F33; --m700:#466423; --m900:#233314;
+  --c100:#FBE6D2; --c400:#EFA15C; --c600:#D87B2C;
+  --cream:#FBFAF5; --paper:#FFFFFF;
+  --ink9:#20281B; --ink6:#5B6650; --ink4:#8C9783;
+  --line:rgba(35,51,20,0.10);
+  --rl:22px; --rm:14px; --rs:9px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--cream);font-family:"Noto Sans JP",sans-serif;color:var(--ink9);-webkit-font-smoothing:antialiased;}
+.dp{font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;}
+
+/* ===== PAGE SYSTEM ===== */
+.page{display:none;max-width:420px;margin:0 auto;min-height:100vh;background:var(--cream);padding-bottom:96px;}
+.page.active{display:block;}
+
+/* ===== BOTTOM NAV ===== */
+.bnav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:420px;
+  background:var(--paper);border-top:1px solid var(--line);
+  display:flex;padding:10px 14px calc(10px + env(safe-area-inset-bottom));gap:4px;
+  z-index:100;
+}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink4);font-size:10.5px;font-weight:500;padding:4px 0;cursor:pointer;}
+.ni.active{color:var(--m700);}
+.ni-icon{font-size:19px;}
+
+/* ===== TOPBAR ===== */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:22px 22px 6px;}
+.topbar .gr{font-size:13px;color:var(--ink6);margin:0 0 2px;}
+.topbar .nm{font-size:19px;font-weight:700;margin:0;color:var(--ink9);}
+.av{width:42px;height:42px;border-radius:50%;background:var(--m200);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--m900);flex-shrink:0;}
+
+/* ===== HERO ===== */
+.hero{margin:14px 18px 0;background:var(--m900);border-radius:var(--rl);padding:26px 24px 24px;position:relative;overflow:hidden;color:#fff;}
+.hero::before{content:"";position:absolute;width:230px;height:230px;border-radius:50%;background:var(--m700);top:-120px;right:-70px;opacity:.55;}
+.hero::after{content:"";position:absolute;width:140px;height:140px;border-radius:50%;background:var(--m600);bottom:-80px;left:-50px;opacity:.4;}
+.hero-row{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;}
+.hero-lbl{font-size:12.5px;letter-spacing:.04em;color:var(--m200);margin:0 0 6px;}
+.hero-val{display:flex;align-items:baseline;gap:6px;}
+.hero-val .num{font-size:44px;font-weight:700;line-height:1;}
+.hero-val .unit{font-size:14px;color:var(--m100);padding-bottom:4px;}
+.hero-sub{font-size:12.5px;color:var(--m100);margin:8px 0 0;line-height:1.6;}
+.hero-sub strong{color:#fff;font-weight:700;}
+.ring-wrap{position:relative;width:84px;height:84px;flex-shrink:0;}
+.ring-wrap svg{transform:rotate(-90deg);}
+.rbg{fill:none;stroke:rgba(255,255,255,.16);stroke-width:9;}
+.rfg{fill:none;stroke:var(--m200);stroke-width:9;stroke-linecap:round;stroke-dasharray:219.8;stroke-dashoffset:61.5;}
+.rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.rc .pct{font-size:16px;font-weight:700;color:#fff;}
+.rc .pl{font-size:9px;color:var(--m200);margin-top:1px;}
+
+/* ===== BUTTONS ===== */
+.log-cta{margin:16px 18px 0;display:flex;gap:10px;}
+.log-cta button{flex:1;border:none;cursor:pointer;font-family:inherit;}
+.btn-p{background:var(--c600);color:#fff;border-radius:var(--rm);padding:16px 14px;font-size:14.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 18px -8px rgba(216,123,44,.55);}
+.btn-s{background:var(--paper);border:1.5px solid var(--line);color:var(--ink9);border-radius:var(--rm);padding:16px;font-size:14.5px;font-weight:700;width:58px;display:flex;align-items:center;justify-content:center;}
+
+/* ===== SECTION ===== */
+.sec{margin:26px 18px 0;}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px;}
+.sec-ttl{font-size:15px;font-weight:700;margin:0;color:var(--ink9);}
+.sec-lnk{font-size:12px;color:var(--m600);font-weight:500;text-decoration:none;}
+.card{background:var(--paper);border-radius:var(--rl);border:1px solid var(--line);padding:18px 16px 14px;}
+
+/* ===== RECO CARD ===== */
+.reco-card{background:linear-gradient(180deg,#FBF8F0 0%,var(--paper) 100%);border:1px solid var(--c100);border-radius:var(--rl);padding:16px;display:flex;gap:12px;align-items:center;cursor:pointer;}
+.reco-thumb{width:58px;height:58px;border-radius:14px;background:var(--c100);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:26px;}
+.reco-eye{font-size:10.5px;font-weight:700;color:var(--c600);letter-spacing:.03em;margin:0 0 3px;}
+.reco-name{font-size:14px;font-weight:700;color:var(--ink9);margin:0 0 4px;}
+.reco-sub{font-size:11.5px;color:var(--ink6);margin:0;}
+.reco-arr{color:var(--c600);font-size:18px;flex-shrink:0;}
+
+/* ===== RECALL CARD ===== */
+.recall-card{background:var(--m900);border-radius:var(--rl);padding:18px;color:#fff;position:relative;overflow:hidden;}
+.recall-card::before{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:var(--m700);top:-90px;right:-50px;opacity:.5;}
+.recall-row{position:relative;display:flex;gap:12px;align-items:flex-start;}
+.recall-icon{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.14);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:17px;}
+.recall-eye{font-size:10.5px;color:var(--m200);font-weight:700;letter-spacing:.03em;margin:0 0 4px;}
+.recall-ttl{font-size:13.5px;font-weight:700;margin:0 0 6px;line-height:1.5;}
+.recall-stat{display:inline-flex;align-items:baseline;gap:5px;background:rgba(255,255,255,.12);border-radius:8px;padding:6px 10px;margin-bottom:8px;}
+.recall-stat .v{font-size:16px;font-weight:700;}
+.recall-stat .l{font-size:10.5px;color:var(--m200);}
+.recall-sub{font-size:11.5px;color:var(--m100);margin:0;line-height:1.6;}
+.recall-cta{position:relative;width:100%;margin-top:14px;border:none;background:rgba(255,255,255,.92);color:var(--m900);font-family:inherit;font-weight:700;font-size:12.5px;padding:11px;border-radius:999px;cursor:pointer;}
+
+/* ===== WEEK CHART ===== */
+.wchart{display:flex;align-items:flex-end;justify-content:space-between;height:110px;padding:0 2px;}
+.bc{display:flex;flex-direction:column;align-items:center;gap:8px;width:13%;}
+.bt{width:100%;height:78px;display:flex;align-items:flex-end;justify-content:center;}
+.bar{width:64%;border-radius:6px 6px 3px 3px;background:var(--m200);}
+.bar.today{background:var(--c400);}
+.bar.shock{background:var(--m600);}
+.bd{font-size:11px;color:var(--ink4);font-weight:500;}
+.bc.is-today .bd{color:var(--c600);font-weight:700;}
+.clegend{display:flex;gap:16px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);}
+.cli{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink6);}
+.cld{width:8px;height:8px;border-radius:50%;}
+
+/* ===== SHOCK CALLOUT ===== */
+.shock-card{margin-top:12px;background:var(--m50);border:1px solid var(--m200);border-radius:var(--rm);padding:14px;display:flex;gap:12px;align-items:flex-start;}
+.shock-ic{width:34px;height:34px;border-radius:50%;background:var(--m600);color:#fff;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.shock-t1{font-size:12.5px;font-weight:700;color:var(--m900);margin:0 0 2px;}
+.shock-t2{font-size:12px;color:var(--ink6);line-height:1.6;margin:0;}
+
+/* ===== VASCULAR AGE ===== */
+.vage{display:flex;gap:14px;align-items:center;}
+.vb{flex:1;text-align:center;padding:6px 4px;}
+.vn{font-size:30px;font-weight:700;line-height:1;}
+.vn.you{color:var(--m700);}
+.vl{font-size:11px;color:var(--ink4);margin-top:6px;}
+.vdiv{width:1px;height:46px;background:var(--line);}
+.vdiff{margin-top:14px;text-align:center;font-size:12px;color:var(--ink6);background:var(--m50);border-radius:var(--rs);padding:9px;}
+.vdiff strong{color:var(--m700);}
+
+/* ===== TTM STAGE ===== */
+.stage-track{display:flex;align-items:center;margin:6px 2px 2px;}
+.sn{flex:1;text-align:center;position:relative;}
+.sn .dot{width:12px;height:12px;border-radius:50%;background:var(--m200);margin:0 auto 8px;position:relative;z-index:2;border:2px solid var(--paper);}
+.sn.done .dot{background:var(--m400);}
+.sn.act .dot{background:var(--c600);width:16px;height:16px;box-shadow:0 0 0 4px var(--c100);}
+.sn .ln{position:absolute;top:5px;left:-50%;width:100%;height:2px;background:var(--m200);z-index:1;}
+.sn:first-child .ln{display:none;}
+.sn.done .ln,.sn.act .ln{background:var(--m400);}
+.sn .sl{font-size:10px;color:var(--ink4);line-height:1.4;}
+.sn.act .sl{color:var(--c600);font-weight:700;}
+.sn.done .sl{color:var(--m600);}
+
+/* ===== SHEET ===== */
+.overlay{position:fixed;inset:0;background:rgba(32,40,27,.42);display:none;align-items:flex-end;justify-content:center;z-index:200;}
+.overlay.open{display:flex;}
+.sheet{width:100%;max-width:420px;background:var(--cream);border-radius:26px 26px 0 0;padding:10px 22px 28px;animation:slideUp .28s ease;}
+@keyframes slideUp{from{transform:translateY(24px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.sh{width:36px;height:4px;background:var(--line);border-radius:2px;margin:8px auto 18px;}
+.st{font-size:17px;font-weight:700;margin:0 0 4px;}
+.ss{font-size:12.5px;color:var(--ink6);margin:0 0 20px;}
+.sclose{position:absolute;top:14px;right:18px;width:28px;height:28px;border-radius:50%;background:var(--m100);border:none;color:var(--m700);font-size:14px;cursor:pointer;}
+
+/* ===== MODE TABS ===== */
+.mtabs{display:flex;background:var(--m100);border-radius:999px;padding:4px;margin-bottom:18px;gap:4px;}
+.mtab{flex:1;border:none;background:transparent;font-family:inherit;font-size:13px;font-weight:700;color:var(--m700);padding:10px 6px;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;}
+.mtab.active{background:var(--paper);color:var(--m900);box-shadow:0 2px 6px -2px rgba(35,51,20,.18);}
+.mpanel{display:none;}
+.mpanel.active{display:block;}
+
+/* ===== CANTEEN ===== */
+.cdate{font-size:12px;color:var(--ink4);margin:0 0 12px;}
+.clist{display:flex;flex-direction:column;gap:10px;max-height:360px;overflow-y:auto;margin-bottom:18px;}
+.mc{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);background:var(--paper);border-radius:var(--rm);padding:10px;cursor:pointer;}
+.mc.selected{border-color:var(--m400);background:var(--m50);}
+.mth{width:56px;height:56px;border-radius:12px;background:var(--m200);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:24px;}
+.mi{flex:1;min-width:0;}
+.mn{font-size:13.5px;font-weight:700;color:var(--ink9);margin:0 0 3px;}
+.mm{font-size:11.5px;color:var(--ink6);margin:0;display:flex;align-items:center;gap:6px;}
+.vbadge{display:inline-flex;align-items:center;gap:3px;background:var(--m100);color:var(--m700);font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;}
+.chk{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:transparent;font-size:12px;font-weight:700;}
+.mc.selected .chk{background:var(--m600);border-color:var(--m600);color:#fff;}
+
+/* ===== PHOTO ===== */
+.pdrop{border:2px dashed var(--m200);border-radius:var(--rm);padding:30px 18px;text-align:center;margin-bottom:16px;background:var(--m50);}
+.pdrop-ic{width:52px;height:52px;border-radius:50%;background:var(--paper);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:22px;border:1.5px solid var(--m200);}
+.pdrop-t{font-size:13.5px;font-weight:700;color:var(--ink9);margin:0 0 4px;}
+.pdrop-s{font-size:11.5px;color:var(--ink6);margin:0 0 16px;line-height:1.6;}
+.pbtnrow{display:flex;gap:8px;justify-content:center;}
+.pbtn{border:none;font-family:inherit;font-size:12.5px;font-weight:700;padding:10px 16px;border-radius:999px;cursor:pointer;}
+.pbtn.prim{background:var(--c600);color:#fff;}
+.pbtn.ghost{background:var(--paper);color:var(--m700);border:1.5px solid var(--m200);}
+.air{background:var(--paper);border:1.5px solid var(--m200);border-radius:var(--rm);padding:14px;margin-bottom:16px;}
+.airh{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.aipp{width:48px;height:48px;border-radius:10px;background:var(--m200);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px;}
+.airt{font-size:13px;font-weight:700;color:var(--ink9);margin:0 0 2px;}
+.airs{font-size:11px;color:var(--m600);margin:0;}
+.aidl{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:4px;}
+.dc{display:flex;align-items:center;gap:5px;background:var(--m50);border:1px solid var(--m200);border-radius:999px;padding:5px 10px 5px 6px;font-size:11.5px;color:var(--m900);font-weight:500;}
+.dc .e{font-size:14px;}
+.ainote{font-size:10.5px;color:var(--ink4);margin:10px 0 0;line-height:1.6;}
+.sub-btn{width:100%;border:none;background:var(--m700);color:#fff;font-weight:700;font-size:15px;padding:16px;border-radius:var(--rm);font-family:inherit;cursor:pointer;}
+
+/* ===== SETTINGS PAGE ===== */
+.pg-header{display:flex;align-items:center;gap:12px;padding:20px 18px 8px;}
+.pg-back{width:36px;height:36px;border-radius:50%;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--ink9);cursor:pointer;flex-shrink:0;}
+.pg-title{font-size:17px;font-weight:700;margin:0;}
+.sg{margin:22px 18px 0;}
+.sgl{font-size:11.5px;font-weight:700;color:var(--ink4);letter-spacing:.03em;margin:0 0 8px 4px;}
+.sc{background:var(--paper);border-radius:var(--rl);border:1px solid var(--line);overflow:hidden;}
+.sr{display:flex;align-items:center;gap:12px;padding:14px 16px;}
+.sr+.sr{border-top:1px solid var(--line);}
+.sri{width:34px;height:34px;border-radius:10px;background:var(--m50);color:var(--m700);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.srt{flex:1;min-width:0;}
+.srtl{font-size:13.5px;font-weight:500;color:var(--ink9);margin:0 0 2px;}
+.srts{font-size:11px;color:var(--ink6);margin:0;line-height:1.5;}
+.tgl{width:42px;height:25px;border-radius:999px;background:var(--m200);position:relative;flex-shrink:0;cursor:pointer;border:none;padding:0;}
+.tgl.on{background:var(--m600);}
+.tknob{position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:transform .18s ease;}
+.tgl.on .tknob{transform:translateX(17px);}
+.tprow{display:flex;gap:8px;flex-wrap:wrap;padding:4px 16px 14px;}
+.tp{border:1.5px solid var(--line);background:var(--cream);color:var(--ink6);font-family:inherit;font-size:12px;font-weight:500;padding:7px 13px;border-radius:999px;cursor:pointer;}
+.tp.sel{background:var(--m700);border-color:var(--m700);color:#fff;font-weight:700;}
+</style>
+</head>
+<body>
+
+<!-- ===== HOME PAGE ===== -->
+<div class="page active" id="pgHome">
+
+  <div class="topbar">
+    <div>
+      <p class="gr">おかえりなさい</p>
+      <p class="nm dp">けいたさん</p>
+    </div>
+    <div class="av">KT</div>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-row">
+      <div>
+        <p class="hero-lbl">今日のベジスコア</p>
+        <div class="hero-val">
+          <span class="num dp">72</span>
+          <span class="unit">/ 100</span>
+        </div>
+        <p class="hero-sub">先週の平均より <strong>+9pt</strong> 上昇中</p>
+      </div>
+      <div class="ring-wrap">
+        <svg width="84" height="84" viewBox="0 0 84 84">
+          <circle class="rbg" cx="42" cy="42" r="35"/>
+          <circle class="rfg" cx="42" cy="42" r="35"/>
+        </svg>
+        <div class="rc">
+          <span class="pct">72%</span>
+          <span class="pl">目標達成</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="log-cta">
+    <button class="btn-p" onclick="openSheet()"><span>+</span> 食事を記録する</button>
+    <button class="btn-s" title="ベジチェック値を入力">123</button>
+  </div>
+
+  <!-- ① おすすめメニュー -->
+  <div class="sec">
+    <div class="reco-card" onclick="openSheet()">
+      <div class="reco-thumb">🥗</div>
+      <div style="flex:1;min-width:0;">
+        <p class="reco-eye">🍱 今日の学食 · 野菜たっぷり</p>
+        <p class="reco-name">彩り野菜のサラダボウル</p>
+        <p class="reco-sub">A棟食堂で提供中。タップで記録もできます</p>
+      </div>
+      <span class="reco-arr">›</span>
+    </div>
+  </div>
+
+  <!-- ② ショック想起リマインダー -->
+  <div class="sec">
+    <div class="recall-card">
+      <div class="recall-row">
+        <div class="recall-icon">💭</div>
+        <div style="flex:1;">
+          <p class="recall-eye">2週間前の計測結果</p>
+          <p class="recall-ttl">あの時の血管年齢、覚えていますか</p>
+          <div class="recall-stat">
+            <span class="v">29歳</span>
+            <span class="l">/ 実年齢21歳 (+8歳)</span>
+          </div>
+          <p class="recall-sub">あれから野菜摂取量は少しずつ増えています。次回計測まであと12日です。</p>
+        </div>
+      </div>
+      <button class="recall-cta" onclick="openSheet()">今日の分を記録する</button>
+    </div>
+  </div>
+
+  <!-- 今週の推移 -->
+  <div class="sec">
+    <div class="sec-head">
+      <p class="sec-ttl dp">今週の推移</p>
+      <a class="sec-lnk" href="#">すべて見る</a>
+    </div>
+    <div class="card">
+      <div class="wchart">
+        <div class="bc"><div class="bt"><div class="bar" style="height:42%"></div></div><span class="bd">月</span></div>
+        <div class="bc"><div class="bt"><div class="bar" style="height:55%"></div></div><span class="bd">火</span></div>
+        <div class="bc"><div class="bt"><div class="bar shock" style="height:38%"></div></div><span class="bd">水</span></div>
+        <div class="bc"><div class="bt"><div class="bar" style="height:64%"></div></div><span class="bd">木</span></div>
+        <div class="bc"><div class="bt"><div class="bar" style="height:71%"></div></div><span class="bd">金</span></div>
+        <div class="bc"><div class="bt"><div class="bar" style="height:80%"></div></div><span class="bd">土</span></div>
+        <div class="bc is-today"><div class="bt"><div class="bar today" style="height:72%"></div></div><span class="bd">日</span></div>
+      </div>
+      <div class="clegend">
+        <div class="cli"><span class="cld" style="background:var(--m200)"></span>記録日</div>
+        <div class="cli"><span class="cld" style="background:var(--m600)"></span>計測日</div>
+        <div class="cli"><span class="cld" style="background:var(--c400)"></span>今日</div>
+      </div>
+      <div class="shock-card">
+        <div class="shock-ic">!</div>
+        <div>
+          <p class="shock-t1">水曜日に血管年齢を計測しました</p>
+          <p class="shock-t2">その日を境に、野菜摂取量が少しずつ増えています。この調子で続けましょう。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 血管年齢 -->
+  <div class="sec">
+    <div class="sec-head">
+      <p class="sec-ttl dp">血管年齢</p>
+      <a class="sec-lnk" href="#">履歴</a>
+    </div>
+    <div class="card">
+      <div class="vage">
+        <div class="vb"><div class="vn you dp">29<span style="font-size:14px;">歳</span></div><p class="vl">血管年齢</p></div>
+        <div class="vdiv"></div>
+        <div class="vb"><div class="vn dp" style="color:var(--ink6)">21<span style="font-size:14px;">歳</span></div><p class="vl">実年齢</p></div>
+      </div>
+      <div class="vdiff">実年齢より <strong>+8歳</strong> 高い結果でした</div>
+    </div>
+  </div>
+
+  <!-- TTMステージ -->
+  <div class="sec">
+    <div class="sec-head">
+      <p class="sec-ttl dp">行動変容ステージ</p>
+    </div>
+    <div class="card">
+      <div class="stage-track">
+        <div class="sn done"><span class="ln"></span><span class="dot"></span><span class="sl">前熟考期</span></div>
+        <div class="sn done"><span class="ln"></span><span class="dot"></span><span class="sl">熟考期</span></div>
+        <div class="sn act"><span class="ln"></span><span class="dot"></span><span class="sl">準備期</span></div>
+        <div class="sn"><span class="ln"></span><span class="dot"></span><span class="sl">実行期</span></div>
+        <div class="sn"><span class="ln"></span><span class="dot"></span><span class="sl">維持期</span></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /pgHome -->
+
+<!-- ===== SETTINGS PAGE ===== -->
+<div class="page" id="pgSettings">
+  <div class="pg-header">
+    <button class="pg-back" onclick="nav('home')">‹</button>
+    <p class="pg-title dp">通知の設定</p>
+  </div>
+
+  <div class="sg">
+    <p class="sgl">LINE通知</p>
+    <div class="sc">
+      <div class="sr">
+        <div class="sri">💬</div>
+        <div class="srt"><p class="srtl">LINE通知を受け取る</p><p class="srts">記録リマインダーや計測結果をLINEbotで通知します</p></div>
+        <button class="tgl on" onclick="this.classList.toggle('on')"><span class="tknob"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sg">
+    <p class="sgl">通知のタイミング</p>
+    <div class="sc">
+      <div class="sr">
+        <div class="sri">🍱</div>
+        <div class="srt"><p class="srtl">学食メニューのお知らせ</p><p class="srts">野菜たっぷりメニューが出る日に通知</p></div>
+        <button class="tgl on" onclick="this.classList.toggle('on')"><span class="tknob"></span></button>
+      </div>
+      <div class="tprow">
+        <button class="tp sel" onclick="selTime(this)">11:00 (昼前)</button>
+        <button class="tp" onclick="selTime(this)">17:00 (夕方)</button>
+      </div>
+      <div class="sr">
+        <div class="sri">📝</div>
+        <div class="srt"><p class="srtl">記録忘れリマインド</p><p class="srts">その日の記録がまだの時にお知らせ</p></div>
+        <button class="tgl on" onclick="this.classList.toggle('on')"><span class="tknob"></span></button>
+      </div>
+      <div class="tprow">
+        <button class="tp" onclick="selTime(this)">20:00</button>
+        <button class="tp sel" onclick="selTime(this)">21:30</button>
+        <button class="tp" onclick="selTime(this)">22:30</button>
+      </div>
+      <div class="sr">
+        <div class="sri">💭</div>
+        <div class="srt"><p class="srtl">血管年齢の想起リマインド</p><p class="srts">計測から1週間後・2週間後に結果を再通知</p></div>
+        <button class="tgl on" onclick="this.classList.toggle('on')"><span class="tknob"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sg">
+    <p class="sgl">通知の頻度</p>
+    <div class="sc">
+      <div class="sr">
+        <div class="sri">🔔</div>
+        <div class="srt"><p class="srtl">1日の通知数を抑える</p><p class="srts">同じ日に複数の通知が重ならないよう自動調整</p></div>
+        <button class="tgl" onclick="this.classList.toggle('on')"><span class="tknob"></span></button>
+      </div>
+    </div>
+  </div>
+</div><!-- /pgSettings -->
+
+<!-- ===== BOTTOM NAV ===== -->
+<div class="bnav">
+  <div class="ni active" id="niHome" onclick="nav('home')"><span class="ni-icon">⌂</span>ホーム</div>
+  <div class="ni" id="niRecord" onclick="openSheet()"><span class="ni-icon">＋</span>記録</div>
+  <div class="ni" id="niVage"><span class="ni-icon">◐</span>血管年齢</div>
+  <div class="ni" id="niSettings" onclick="nav('settings')"><span class="ni-icon">⚙</span>設定</div>
+</div>
+
+<!-- ===== RECORD SHEET ===== -->
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <button class="sclose" onclick="closeSheet()">✕</button>
+    <div class="sh"></div>
+    <p class="st dp">食事を記録</p>
+    <p class="ss">食堂メニューから選ぶか、写真でかんたん記録できます</p>
+
+    <div class="mtabs">
+      <button class="mtab active" id="tabC" onclick="switchMode('c')">🍱 食堂メニュー</button>
+      <button class="mtab" id="tabP" onclick="switchMode('p')">📷 写真でAI判定</button>
+    </div>
+
+    <!-- 食堂メニュー -->
+    <div class="mpanel active" id="panC">
+      <p class="cdate">7月7日(火)の学食メニュー · タップで選択</p>
+      <div class="clist">
+        <div class="mc selected" onclick="this.classList.toggle('selected')">
+          <div class="mth">🍛</div>
+          <div class="mi"><p class="mn">野菜カレー定食</p><p class="mm"><span class="vbadge">🥦 野菜多め</span> A定食</p></div>
+          <div class="chk">✓</div>
+        </div>
+        <div class="mc" onclick="this.classList.toggle('selected')">
+          <div class="mth">🍜</div>
+          <div class="mi"><p class="mn">醤油ラーメン</p><p class="mm"><span class="vbadge" style="background:var(--c100);color:var(--c600);">野菜少なめ</span> 麺類</p></div>
+          <div class="chk">✓</div>
+        </div>
+        <div class="mc" onclick="this.classList.toggle('selected')">
+          <div class="mth">🍱</div>
+          <div class="mi"><p class="mn">からあげ弁当</p><p class="mm"><span class="vbadge">🥦 野菜普通</span> 弁当</p></div>
+          <div class="chk">✓</div>
+        </div>
+        <div class="mc" onclick="this.classList.toggle('selected')">
+          <div class="mth">🥗</div>
+          <div class="mi"><p class="mn">彩り野菜のサラダボウル</p><p class="mm"><span class="vbadge">🥦 野菜たっぷり</span> サラダ</p></div>
+          <div class="chk">✓</div>
+        </div>
+        <div class="mc" onclick="this.classList.toggle('selected')">
+          <div class="mth">🍝</div>
+          <div class="mi"><p class="mn">ナポリタン</p><p class="mm"><span class="vbadge" style="background:var(--c100);color:var(--c600);">野菜少なめ</span> パスタ</p></div>
+          <div class="chk">✓</div>
+        </div>
+        <div class="mc" onclick="this.classList.toggle('selected')">
+          <div class="mth">🐟</div>
+          <div class="mi"><p class="mn">焼き鯖定食</p><p class="mm"><span class="vbadge">🥦 野菜普通</span> 定食</p></div>
+          <div class="chk">✓</div>
+        </div>
+      </div>
+      <button class="sub-btn" onclick="closeSheet()">記録する</button>
+    </div>
+
+    <!-- 写真AI -->
+    <div class="mpanel" id="panP">
+      <div id="stUpload">
+        <div class="pdrop">
+          <div class="pdrop-ic">📷</div>
+          <p class="pdrop-t">食事の写真を撮影 or 選択</p>
+          <p class="pdrop-s">写っている野菜の種類と量をAIが<br>自動で読み取ります</p>
+          <div class="pbtnrow">
+            <button class="pbtn prim" onclick="showAIResult()">カメラで撮影</button>
+            <button class="pbtn ghost" onclick="showAIResult()">写真を選ぶ</button>
+          </div>
+        </div>
+      </div>
+      <div id="stResult" style="display:none;">
+        <div class="air">
+          <div class="airh">
+            <div class="aipp">🍛</div>
+            <div><p class="airt">AIが野菜を検出しました</p><p class="airs">推定野菜量 約110g · 信頼度 中</p></div>
+          </div>
+          <div class="aidl">
+            <span class="dc"><span class="e">🥕</span>にんじん</span>
+            <span class="dc"><span class="e">🥦</span>ブロッコリー</span>
+            <span class="dc"><span class="e">🧅</span>玉ねぎ</span>
+          </div>
+          <p class="ainote">写真からの推定のため誤差が生じる場合があります。違う場合はタップして修正できます。</p>
+        </div>
+        <button class="sub-btn" onclick="closeSheet()">この内容で記録する</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const pages = { home:'pgHome', settings:'pgSettings' };
+const navItems = { home:'niHome', settings:'niSettings' };
+let currentPage = 'home';
+
+function nav(page) {
+  document.getElementById(pages[currentPage]).classList.remove('active');
+  document.getElementById(navItems[currentPage] || 'niHome').classList.remove('active');
+  currentPage = page;
+  document.getElementById(pages[page]).classList.add('active');
+  if (navItems[page]) document.getElementById(navItems[page]).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function openSheet() {
+  document.getElementById('overlay').classList.add('open');
+}
+function closeSheet() {
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('stUpload').style.display = 'block';
+  document.getElementById('stResult').style.display = 'none';
+  switchMode('c');
+}
+function switchMode(m) {
+  const isc = m === 'c';
+  document.getElementById('tabC').classList.toggle('active', isc);
+  document.getElementById('tabP').classList.toggle('active', !isc);
+  document.getElementById('panC').classList.toggle('active', isc);
+  document.getElementById('panP').classList.toggle('active', !isc);
+}
+function showAIResult() {
+  document.getElementById('stUpload').style.display = 'none';
+  document.getElementById('stResult').style.display = 'block';
+}
+function selTime(btn) {
+  btn.parentElement.querySelectorAll('.tp').forEach(p => p.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+</script>
+</body>
+</html>
